@@ -318,5 +318,12 @@ def too_large(_):
 
 init_db()
 
+with db() as conn:
+    tables = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'"
+    ).fetchall()
+    print("DATABASE PATH:", DB_PATH)
+    print("DATABASE TABLES:", [row["name"] for row in tables])
+
 if __name__ == "__main__":
     app.run(debug=True)
