@@ -316,6 +316,7 @@ def session_status():
 def too_large(_):
     return jsonify(error="Image is too large. Maximum size is 5 MB."), 413
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
