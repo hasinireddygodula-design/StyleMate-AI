@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block main %}<form method="post" class="panel">
+<h2>{{{'signup':'Create your account','login':'Log in','forgot':'Forgot password','reset':'Set a new password'}[mode]}}</h2>
+<input type="hidden" name="csrf" value="{{session.csrf}}">
+{% if mode=='signup' %}<label>Full name<input name="name" required></label>{% endif %}
+{% if mode!='reset' %}<label>Email<input type="email" name="email" required></label>{% endif %}
+{% if mode!='forgot' %}<label>Password<input type="password" name="password" required {% if mode!='login' %}minlength="8"{% endif %}></label>{% endif %}
+{% if mode in ['signup','reset'] %}<label>Confirm password<input type="password" name="confirm" required></label>{% endif %}
+<button class="btn">{{{'signup':'Sign up','login':'Log in','forgot':'Send reset link','reset':'Save password'}[mode]}}</button>
+{% if mode=='login' %}<a href="/forgot">Forgot password?</a>{% endif %}</form>{% endblock %}

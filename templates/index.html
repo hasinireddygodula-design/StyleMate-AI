@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StyleMate AI | Your personal style companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">S</span> StyleMate <span class="brand-ai">AI</span></a>
+  <span class="top-note">STYLE THAT FEELS LIKE YOU</span>
+  <button id="logoutBtn" class="text-button hidden">Log out</button>
+</header>
+<main>
+  <section id="authScreen" class="auth-layout">
+    <div class="hero-copy">
+      <span class="eyebrow">YOUR PERSONAL STYLE COMPANION</span>
+      <h1>Find your style.<br><em>Own your look.</em></h1>
+      <p>Discover outfit ideas that match your preferences, your plans and the way you want to express yourself.</p>
+      <div class="hero-points"><span>✦ Personalised outfit ideas</span><span>✦ For every style and every body</span><span>✦ Shopping inspiration in one place</span></div>
+    </div>
+    <div class="auth-card">
+      <div class="tabs"><button class="tab active" data-mode="login">Log in</button><button class="tab" data-mode="signup">Create account</button></div>
+      <h2 id="authTitle">Welcome back</h2><p class="muted" id="authSubtitle">Log in to continue your style journey.</p>
+      <form id="authForm">
+        <label>Email address</label><input id="email" type="email" placeholder="you@example.com" required>
+        <label>Password</label><input id="password" type="password" placeholder="At least 6 characters" minlength="6" required>
+        <button class="primary full" id="authSubmit">Log in <span>→</span></button>
+      </form>
+      <p class="small muted center">Your style journey starts here.</p>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="profileScreen" class="wizard hidden">
+    <div class="wizard-heading"><span class="eyebrow">LET'S GET TO KNOW YOU</span><h1>Your style starts<br><em>with you.</em></h1><p>First, tell us a little about yourself.</p></div>
+    <div class="progress"><span class="active"></span><span></span><span></span></div>
+    <form id="profileForm" class="form-card">
+      <div class="step-label">STEP 1 OF 2 · PERSONAL DETAILS</div>
+      <div class="form-grid">
+        <div class="field wide"><label for="name">Full name</label><input id="name" name="name" placeholder="Enter your name" required></div>
+        <div class="field"><label for="dob">Date of birth</label><input id="dob" name="dob" type="date" required></div>
+        <div class="field"><label for="age">Age</label><input id="age" name="age" type="number" min="13" max="100" placeholder="Your age" required></div>
+        <div class="field wide"><label>Gender</label><div class="choice-row">
+          <label class="choice"><input type="radio" name="gender" value="Woman" required><span>Woman</span></label>
+          <label class="choice"><input type="radio" name="gender" value="Man"><span>Man</span></label>
+          <label class="choice"><input type="radio" name="gender" value="Prefer not to say"><span>Prefer not to say</span></label>
+        </div></div>
+      </div>
+      <p id="profileMessage" class="message"></p>
+      <button class="primary full" type="submit">Next <span>→</span></button>
+    </form>
+  </section>
+
+  <section id="styleScreen" class="wizard hidden">
+    <div class="wizard-heading"><span class="eyebrow">MAKE IT PERSONAL</span><h1>What feels<br><em>like your style?</em></h1><p>You can upload a photo or simply choose your preferences manually. A photo is completely optional.</p></div>
+    <div class="progress"><span class="done"></span><span class="active"></span><span></span></div>
+    <form id="styleForm" class="form-card">
+      <div class="step-label">STEP 2 OF 2 · STYLE PREFERENCES</div>
+      <div class="field"><label>Body shape <span class="optional">MANUAL SELECTION</span></label>
+        <div class="body-grid">
+          <label class="body-option"><input type="radio" name="body_type" value="Hourglass" required><span>Hourglass</span></label>
+          <label class="body-option"><input type="radio" name="body_type" value="Pear"><span>Pear</span></label>
+          <label class="body-option"><input type="radio" name="body_type" value="Apple"><span>Apple</span></label>
+          <label class="body-option"><input type="radio" name="body_type" value="Rectangle"><span>Rectangle</span></label>
+          <label class="body-option"><input type="radio" name="body_type" value="Inverted triangle"><span>Inverted triangle</span></label>
+          <label class="body-option"><input type="radio" name="body_type" value="Not sure"><span>Not sure</span></label>
+        </div>
+      </div>
+      <div class="field"><label for="photo">Optional photo <span class="optional">JPG / PNG / WEBP · MAX 5 MB</span></label><input id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp"><p class="hint">You can skip this and continue with manual selection. This prototype stores the photo but does not automatically analyse body shape.</p></div>
+      <div class="form-grid">
+        <div class="field"><label for="style">Preferred style</label><select id="style" name="style"><option>Casual</option><option>Smart casual</option><option>Minimal</option><option>Trendy</option><option>Elegant</option></select></div>
+        <div class="field"><label for="occasion">Occasion</label><select id="occasion" name="occasion"><option>Everyday</option><option>Office</option><option>Outing</option><option>Party</option><option>Wedding</option></select></div>
+        <div class="field wide"><label for="preferred_color">Preferred colours</label><select id="preferred_color" name="preferred_color"><option>Any</option><option>Neutral</option><option>Black</option><option>Bright</option></select></div>
+      </div>
+      <p id="styleMessage" class="message"></p>
+      <div class="button-row"><button type="button" class="secondary" id="backToProfile">Back</button><button class="primary grow" type="submit">Get my recommendations <span>→</span></button></div>
+    </form>
+  </section>
+
+  <section id="resultsScreen" class="results hidden">
+    <div class="results-head"><div><span class="eyebrow">YOUR STYLE EDIT</span><h1 id="resultTitle">Looks picked for you.</h1><p class="muted" id="resultSubtitle">A little inspiration, selected around your preferences.</p></div><button class="secondary" id="editStyle">Edit preferences</button></div>
+    <div class="profile-chip" id="profileChip"></div>
+    <div id="recommendationGrid" class="recommendation-grid"></div>
+    <p class="disclaimer">StyleMate suggestions are inspiration, not rules. Wear what makes you feel confident. Product availability and prices may vary by retailer.</p>
+  </section>
+</main>
+<footer>© 2026 StyleMate AI <span>Made for every kind of style.</span></footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

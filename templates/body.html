@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block main %}<h2>Your body type</h2>
+<form method="post" enctype="multipart/form-data" class="panel wide"><input type="hidden" name="csrf" value="{{session.csrf}}">
+<h3>Upload a photo (optional)</h3><p>Use a front-facing, full-body JPG or PNG under 5 MB. The estimate is approximate; clothing and pose affect it. Photos stay private on this computer.</p>
+<input type="file" name="photo" id="photo" accept="image/jpeg,image/png"><img id="preview" alt="Your photo" {% if user.photo %}src="/photo"{% else %}hidden{% endif %}>
+<button class="btn alt" name="action" value="estimate">Estimate body type</button></form>
+{% if user.photo %}<form method="post" action="/photo"><input type="hidden" name="csrf" value="{{session.csrf}}"><button class="link">Delete my photo</button></form>{% endif %}
+<form method="post"><input type="hidden" name="csrf" value="{{session.csrf}}"><h3>Or choose manually</h3><div class="bodies">
+{% for n,(s,w,h) in BODIES.items() %}<label><input type="radio" name="body" value="{{n}}" required {{'checked' if (guess or user.body)==n}}>
+<svg viewBox="0 0 80 110" aria-hidden="true"><circle cx="40" cy="12" r="9"/><path d="M{{40-s}} 26H{{40+s}}L{{40+w}} 60L{{40+h}} 82L{{40+h-6}} 108H{{46-h}}L{{40-h}} 82L{{40-w}} 60Z"/></svg>{{n}}</label>{% endfor %}
+</div><button class="btn">Next</button></form>{% endblock %}

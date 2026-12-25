@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block main %}<h2>Looks for {{user.name}}</h2><p>{{user.body}} body type. Colours to try:
+{% for c in colours %}<span class="dot" style="background:{{c}}" title="{{c}}"></span>{% endfor %}</p>
+<form class="filters"><input name="q" placeholder="Search" value="{{request.args.q}}">
+<select name="cat"><option value="">All categories</option>{% for c in cats %}<option {{'selected' if request.args.cat==c}}>{{c}}</option>{% endfor %}</select>
+<select name="occasion"><option value="">Any occasion</option>{% for o in occasions %}<option {{'selected' if request.args.occasion==o}}>{{o}}</option>{% endfor %}</select>
+<select name="budget"><option value="">Any budget</option>{% for b in [1000,2000,3500,6000] %}<option value="{{b}}" {{'selected' if request.args.budget==b|string}}>Up to ₹{{b}}</option>{% endfor %}</select>
+{% if request.args.fav %}<input type="hidden" name="fav" value="1">{% endif %}<button class="btn">Apply</button></form>
+<div class="grid">{% for i in items %}<article><div class="pic" style="--c:{{i.colour}}">{% if i.id in img %}<img src="/static/images/{{i.id}}.jpg" alt="{{i.name}}">{% else %}{{i.cat}}{% endif %}</div>
+<h3>{{i.name}}</h3><p>{{i.desc}}</p><p>{% if user.body in i.bodies %}<b>Why it may suit you:</b> {{i.why}}{% else %}Matches your other choices, though it is not a top pick for your body type.{% endif %}</p>
+<p><b>About ₹{{i.price}}</b></p><a href="{{i.link}}" target="_blank" rel="noopener">Shop on Amazon</a>
+<button class="link fav" data-id="{{i.id}}" data-csrf="{{session.csrf}}">{{'Saved ♥' if i.id in favs else 'Save ♡'}}</button></article>
+{% else %}<p>No outfits match. Clear a filter or save some favourites first.</p>{% endfor %}</div>{% endblock %}

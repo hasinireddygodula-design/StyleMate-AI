@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block main %}<form method="post" class="panel"><h2>About you</h2><input type="hidden" name="csrf" value="{{session.csrf}}">
+<label>Full name<input name="name" value="{{user.name}}" required></label>
+<label>Date of birth<input type="date" name="dob" id="dob" value="{{user.dob or ''}}" max="{{today}}" required></label>
+<label>Age<input id="age" value="{{age}}" readonly></label>
+<label>Gender<select name="gender" required><option value="">Choose</option>{% for x in ['Female','Male','Other'] %}<option {{'selected' if user.gender==x}}>{{x}}</option>{% endfor %}</select></label>
+<button class="btn">Next</button></form>{% endblock %}
