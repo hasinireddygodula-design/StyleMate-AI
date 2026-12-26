@@ -3,10 +3,12 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from pathlib import Path
 from datetime import date
-import sqlite3, os
+import os
+import psycopg
+from psycopg.rows import dict_row
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "stylemate.db"
+DATABASE_URL = os.environ.get("DATABASE_URL")
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
@@ -16,19 +18,19 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key-for-produc
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 def db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured in the Render environment.")
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
 def init_db():
     with db() as conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id BIGSERIAL PRIMARY KEY,
             email TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL
         )""")
         conn.execute("""CREATE TABLE IF NOT EXISTS profiles (
-            user_id INTEGER PRIMARY KEY,
+            user_id BIGINT PRIMARY KEY,
             name TEXT NOT NULL,
             dob TEXT NOT NULL,
             gender TEXT NOT NULL,
@@ -57,12 +59,12 @@ def signup():
         return jsonify(error="Enter a valid email and a password with at least 6 characters."), 400
     try:
         with db() as conn:
-            cur = conn.execute("INSERT INTO users(email, password_hash) VALUES (?, ?)",
+            cur = conn.execute("INSERT INTO users(email, password_hash) VALUES (%s, %s) RETURNING id",
                                (email, generate_password_hash(password)))
-            session["user_id"] = cur.lastrowid
+            session["user_id"] = cur.fetchone()["id"]
             session["email"] = email
         return jsonify(ok=True)
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         return jsonify(error="An account with this email already exists. Please log in."), 409
 
 @app.post("/api/login")
@@ -71,7 +73,7 @@ def login():
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
     with db() as conn:
-        user = conn.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+        user = conn.execute("SELECT * FROM users WHERE email=%s", (email,)).fetchone()
     if not user or not check_password_hash(user["password_hash"], password):
         return jsonify(error="Incorrect email or password."), 401
     session["user_id"] = user["id"]
@@ -92,7 +94,7 @@ def get_profile():
     if not uid:
         return jsonify(error="Please log in."), 401
     with db() as conn:
-        row = conn.execute("SELECT * FROM profiles WHERE user_id=?", (uid,)).fetchone()
+        row = conn.execute("SELECT * FROM profiles WHERE user_id=%s", (uid,)).fetchone()
     return jsonify(dict(row) if row else None)
 
 @app.post("/api/profile")
@@ -128,7 +130,7 @@ def save_profile():
     with db() as conn:
         conn.execute("""INSERT INTO profiles
             (name,dob,gender,age,body_type,style,occasion,preferred_color,photo_filename,user_id)
-            VALUES (?,?,?,?,?,?,?,?,?,?)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT(user_id) DO UPDATE SET
             name=excluded.name,dob=excluded.dob,gender=excluded.gender,age=excluded.age,
             body_type=excluded.body_type,style=excluded.style,occasion=excluded.occasion,
@@ -238,7 +240,7 @@ def recommendations():
 
     with db() as conn:
         p = conn.execute(
-            "SELECT * FROM profiles WHERE user_id=?", (uid,)
+            "SELECT * FROM profiles WHERE user_id=%s", (uid,)
         ).fetchone()
 
     if not p:
@@ -320,10 +322,9 @@ init_db()
 
 with db() as conn:
     tables = conn.execute(
-        "SELECT name FROM sqlite_master WHERE type='table'"
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
     ).fetchall()
-    print("DATABASE PATH:", DB_PATH)
-    print("DATABASE TABLES:", [row["name"] for row in tables])
+    print("POSTGRESQL TABLES:", [row["table_name"] for row in tables])
 
 if __name__ == "__main__":
     app.run(debug=True)
